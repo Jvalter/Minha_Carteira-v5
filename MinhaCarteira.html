@@ -1,465 +1,372 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Minha Carteira v5.2</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle Viagens - Expresso Polar</title>
+<meta name="theme-color" content="#16a34a">
+<!-- ÍCONE DO APP: usa a logo.png que você salvou na mesma pasta -->
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
 <style>
-/* ESTILO GERAL */
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f2f4f7;padding:14px;padding-bottom:40px}
-h1{font-size:22px;margin:4px 0 2px}.sub{color:#666;font-size:13px}
-.card{background:#fff;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-.big{font-size:32px;font-weight:900}
-.grid{display:flex;gap:10px}.mini{flex:1;background:#eef2ff;border-radius:12px;padding:10px;text-align:center}
-.mini b{display:block;font-size:18px}
-label{display:block;font-size:13px;margin:12px 0 4px;color:#333}
-input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:16px}
-button{width:100%;padding:14px;border:0;border-radius:12px;background:#1a2a6c;color:#fff;font-weight:800;font-size:16px;margin-top:14px;cursor:pointer}
-button.green{background:#0a8a4a}button.orange{background:#e67e22}button.gray{background:#5a6b7a}button.purple{background:#6c3fd4}button.red{background:#d32f2f}
-.pos{color:#0a8a4a}.neg{color:#d32f2f}
-.item{border-bottom:1px solid #eee;padding:10px 0;font-size:14px}.small{color:#777;font-size:12px}
-.tabs{display:flex;gap:8px}.tab{flex:1;padding:12px;text-align:center;background:#fff;border-radius:12px;font-weight:700;cursor:pointer}
-.tab.on{background:#1a2a6c;color:#fff}
-.bar{height:14px;background:#eee;border-radius:20px;overflow:hidden;margin:8px 0}
-.fill{height:100%;background:#0a8a4a}
-.atv{border:1px solid #eee;border-radius:12px;padding:12px;margin:10px 0}
-canvas{width:100%;height:220px;background:#fafbff;border-radius:12px}
-.legend{font-size:12px;color:#666;margin-top:6px}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
-.topbtns{display:flex;gap:8px}.topbtns button{flex:1;font-size:14px;padding:12px}
-/* TELA DE LOGIN */
-#telaLogin{position:fixed;inset:0;background:#1a2a6c;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
-.loginBox{background:#fff;width:100%;max-width:360px;border-radius:20px;padding:24px;text-align:center}
-@media print{body{background:#fff;padding:0}.tabs,#aporte,#hist,.no-print,#telaLogin{display:none!important}#carteira{display:block!important}.card{box-shadow:none;border:1px solid #ddd}}
+body{font-family:Arial;margin:0;background:#f3f4f6} header{background:#16a34a;color:#fff;padding:12px;text-align:center;font-size:20px;font-weight:bold;display:flex;align-items:center;justify-content:center;gap:10px}
+header img.logo{width:52px;height:52px;border-radius:12px;background:#fff;object-fit:cover}
+nav{display:flex;background:#fff;position:sticky;top:0;z-index:10} nav button{flex:1;padding:12px;border:none;background:#fff;font-weight:bold}
+nav button.ativo{background:#16a34a;color:#fff}
+.pag{display:none;padding:15px} .pag.ativo{display:block}
+input,select{width:100%;padding:11px;margin:6px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:8px}
+label{font-weight:bold;font-size:13px}
+button.salvar{width:100%;padding:14px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-size:17px;margin-top:10px}
+button.excluir{background:#dc2626;color:#fff;border:none;padding:10px 12px;border-radius:6px;width:100%;margin-top:8px;font-weight:bold}
+button.editar{background:#f59e0b;color:#fff;border:none;padding:10px 12px;border-radius:6px;width:100%;margin-top:8px;font-weight:bold}
+button.cancelar{background:#6b7280;color:#fff;border:none;padding:10px;border-radius:6px;width:100%;margin-top:8px}
+button.backup{background:#2563eb;color:#fff;border:none;padding:12px;border-radius:8px;width:100%;margin-top:8px;font-weight:bold}
+button.importar{background:#f59e0b;color:#fff;border:none;padding:12px;border-radius:8px;width:100%;margin-top:8px;font-weight:bold}
+button.pdf{background:#dc2626;color:#fff;border:none;padding:14px;border-radius:8px;width:100%;margin-top:8px;font-weight:bold;font-size:16px}
+.card{background:#fff;padding:12px;border-radius:10px;margin-bottom:10px;box-shadow:0 1px 3px #0002}
+.res{background:#dcfce7;padding:12px;border-radius:8px;margin-top:10px;font-weight:bold}
+.editando{background:#fef3c7;padding:12px;border-radius:8px;margin-bottom:10px;font-weight:bold;text-align:center;display:none}
+.parcial{background:#fef3c7} .pago{background:#dcfce7}
+.destaque{display:flex;gap:10px} .destaque .card{flex:1;text-align:center} .destaque b{font-size:22px}
+@media print{ body *{visibility:hidden} #areaImprimir, #areaImprimir *{visibility:visible} #areaImprimir{position:absolute;left:0;top:0;width:100%;padding:15px} }
 </style>
 </head>
 <body>
+<!-- CABEÇALHO COM LOGOTIPO -->
+<header><img class="logo" src="logo.png" alt="Expresso Polar" onerror="this.style.display='none'"> Controle de Viagens<br><small style="font-size:11px">Expresso Polar</small></header>
+<nav>
+<button id="btnLancar" onclick="mostra('lancar',this)" class="ativo">Lançar</button>
+<button id="btnLista" onclick="mostra('lista',this)">Viagens</button>
+<button onclick="mostra('pag',this)">Pagamentos</button>
+<button onclick="mostra('resumo',this)">Resumo</button>
+</nav>
 
-<!-- TELA DE LOGIN -->
-<div id="telaLogin">
-  <div class="loginBox">
-    <div style="font-size:48px">🔐</div>
-    <h2 id="loginTitulo">Minha Carteira</h2>
-    <p id="loginTexto" style="color:#666;font-size:14px">Digite sua senha para entrar</p>
-    <input id="inputSenha" type="password" placeholder="Sua senha" style="text-align:center;font-size:20px">
-    <button type="button" onclick="fazerLogin()">Entrar</button>
-    <div class="small" style="margin-top:10px">Na primeira vez, crie uma senha e memorize.<br>Ex: 1234</div>
-    <button class="gray" type="button" style="font-size:13px;padding:10px" onclick="esqueciSenha()">Esqueci a senha / Destravar</button>
-    <div id="msgLogin" style="color:#d32f2f;margin-top:8px;font-size:14px"></div>
-  </div>
-</div>
-
-<h1>💰 Minha Carteira v5.2</h1>
-<div class="sub">Aportes • Lucro • Meta • Dividendos • Gráfico • PDF • Backup • Login</div>
-
-<div class="topbtns no-print">
-<button class="purple" onclick="exportarPDF()">📄 Exportar PDF</button>
-<button class="gray" onclick="baixarBackup()">💾 Salvar Backup</button>
-<button class="red" onclick="sairApp()" style="flex:0.6">🔒 Sair</button>
-</div>
-<div class="topbtns no-print">
-<button class="orange" onclick="document.getElementById('fileBackup').click()">📂 Restaurar Backup</button>
-<input type="file" id="fileBackup" accept=".json" style="display:none" onchange="restaurarBackup(this)">
-</div>
-
-<div class="tabs no-print">
-<div class="tab on" onclick="show('carteira',this)">Carteira</div>
-<div class="tab" onclick="show('aporte',this)">+ Aporte</div>
-<div class="tab" onclick="show('hist',this)">Histórico</div>
+<div id="lancar" class="pag ativo">
+<div id="avisoEdit" class="editando">✏️ EDITANDO VIAGEM - Altere e clique em ATUALIZAR<br><button class="cancelar" onclick="cancelarEdicao()">Cancelar edição</button></div>
+<label>Nº CTe</label><input id="cte">
+<label>Data Coleta</label><input type="date" id="coleta">
+<label>Entrada Frigorífico</label><input type="datetime-local" id="entrada">
+<label>Saída Frigorífico</label><input type="datetime-local" id="saida">
+<label>Baixa no Porto</label><input type="date" id="baixa">
+<label>KM Coleta até Carregamento</label><input type="number" id="km1">
+<label>KM Carregamento até Porto</label><input type="number" id="km2">
+<label>Origem Coleta</label><input id="origem">
+<label>Local Carregamento</label><input id="carreg">
+<label>Destino Baixa</label><input id="destino">
+<label>Valor do Frete R$</label><input type="number" id="frete">
+<label>Data Vale</label><input type="date" id="dataVale">
+<label>Valor Vales R$</label><input type="number" id="vales" value="0">
+<button class="salvar" id="btnSalvar" onclick="salvar()">SALVAR VIAGEM</button>
+<div id="msg"></div>
 </div>
 
-<div id="carteira">
-<div class="card">
-<div>Meta do mês: <b id="metaLabel">R$ 300,00</b></div>
-<div class="bar"><div class="fill" id="metaBar" style="width:0%"></div></div>
-<div class="small" id="metaText">0% da meta</div>
-<div style="margin-top:14px">Total investido (aplicado)</div>
-<div class="big" id="totalAplicado">R$ 0,00</div>
-<div>Valor atual: <b id="totalAtual">R$ 0,00</b> • <span id="lucroTotal"></span></div>
-<div class="grid" style="margin-top:12px">
-<div class="mini">Cotas<b id="totalCotas">0</b></div>
-<div class="mini">Aportado<b id="totalAportes">R$ 0</b></div>
-<div class="mini">Dividendos<b id="totalDiv">R$ 0</b></div>
-</div>
-</div>
-<div class="card">
-<h3 style="margin:0">📈 Evolução do Patrimônio</h3>
-<div class="legend"><span class="dot" style="background:#1a2a6c"></span> Barra = Aporte do mês &nbsp; <span class="dot" style="background:#0a8a4a"></span> Linha = Total acumulado</div>
-<canvas id="grafico" width="700" height="220"></canvas>
-<div id="graficoInfo" class="small" style="margin-top:8px"></div>
-</div>
-<div class="card"><h3 style="margin:0">Meus Ativos</h3><div id="listaAtivos"></div></div>
-<div class="card"><h3 style="margin:0">Meta Mensal</h3>
-<label>Qual sua meta de aporte por mês? (R$)</label>
-<input id="metaInput" type="number" placeholder="Ex: 300">
-<button class="orange no-print" onclick="salvarMeta()">Salvar meta</button></div>
-<div class="card"><h3 style="margin:0">Aportes por mês</h3><div id="listaMeses"></div></div>
-<div class="card"><h3 style="margin:0">Resumo para PDF</h3><div id="resumoPDF" class="small"></div></div>
+<div id="lista" class="pag">
+<input placeholder="Buscar por CTe, origem..." oninput="listar(this.value)">
+<div id="listaViagens"></div>
 </div>
 
-<div id="aporte" style="display:none">
-<div class="card"><h3 style="margin:0">1. Registrar aporte</h3>
-<label>Valor enviado pra corretora (R$)</label><input id="vAporte" type="number" step="0.01" placeholder="Ex: 300">
-<label>Mês</label><input id="mAporte" type="month">
-<button class="green" onclick="addAporte()">Salvar aporte</button></div>
-<div class="card"><h3 style="margin:0">2. Registrar compra</h3>
-<label>Ativo</label><select id="ativoCompra"></select>
-<label>Quantidade</label><input id="qtd" type="number" placeholder="Ex: 10">
-<label>Preço pago por cota (R$)</label><input id="preco" type="number" step="0.01" placeholder="Ex: 12,50">
-<label>Data</label><input id="dataCompra" type="date">
-<button onclick="addCompra()">Salvar compra</button></div>
-<div class="card"><h3 style="margin:0">3. Registrar dividendo</h3>
-<label>Ativo</label><select id="ativoDiv"></select>
-<label>Valor recebido (R$)</label><input id="vDiv" type="number" step="0.01" placeholder="Ex: 15,20">
-<label>Data</label><input id="dataDiv" type="date">
-<button class="orange" onclick="addDiv()">Salvar dividendo</button></div>
-<div class="card"><h3 style="margin:0">Novo ativo?</h3>
-<label>Nome (Ex: PETR4)</label><input id="novoAtivo" placeholder="Ex: BBAS3">
-<button onclick="addAtivo()">Adicionar ativo</button></div>
+<div id="pag" class="pag">
+<div id="avisoEditPag" class="editando">✏️ EDITANDO PAGAMENTO - Altere e clique em ATUALIZAR<br><button class="cancelar" onclick="cancelarEdicaoPag()">Cancelar edição</button></div>
+<label>Mês Trabalhado</label><input type="month" id="mesTrab">
+<label>Mês que vai Receber</label><input type="month" id="mesRec">
+<label>Data do Pagamento</label><input type="date" id="dataPag">
+<label>Valor que a Empresa já Pagou R$</label><input type="number" id="valorPago" placeholder="Ex: se recebeu só parte, coloque só a parte">
+<label>Forma de Pagamento</label>
+<select id="formaPag">
+  <option value="Pix">Pix</option>
+  <option value="Alelo">Alelo</option>
+  <option value="Dinheiro">Dinheiro</option>
+  <option value="Transferência">Transferência</option>
+</select>
+<small>Se recebeu só parte, coloque só a parte. Depois é só clicar em EDITAR e somar o restante.</small>
+<button class="salvar" id="btnSalvarPag" onclick="salvarPag()">SALVAR PAGAMENTO</button>
+<div id="listaPag"></div>
 </div>
 
-<div id="hist" style="display:none">
-<div class="card"><h3 style="margin:0">Compras</h3><div id="histCompras"></div></div>
-<div class="card"><h3 style="margin:0">Aportes</h3><div id="histAportes"></div></div>
-<div class="card"><h3 style="margin:0">Dividendos</h3><div id="histDiv"></div></div>
-<button style="background:#d32f2f" onclick="limpar()">Apagar tudo</button>
+<!-- ================= ABA RESUMO ================= -->
+<div id="resumo" class="pag">
+<label>Mês para consultar</label><input type="month" id="mesResumo" onchange="resumo()">
+<div id="resResumo"></div>
+
+<!-- ÁREA QUE VAI PARA O PDF -->
+<div id="areaImprimir"></div>
+
+<h3>📊 Relatório do Mês</h3>
+<button class="pdf" onclick="gerarRelatorioPDF()">📄 GERAR RELATÓRIO EM PDF</button>
+<small>Escolha o mês acima, clique no botão e depois em "Salvar como PDF" / "Compartilhar".</small>
+
+<hr>
+<h3>💾 Backup</h3>
+<button class="backup" onclick="exportarBackup()">📤 EXPORTAR / FAZER BACKUP</button>
+<!-- BOTÃO IMPORTAR BEM VISÍVEL -->
+<button class="importar" onclick="document.getElementById('arquivoBackup').click()">📥 IMPORTAR BACKUP</button>
+<input type="file" id="arquivoBackup" accept=".json" onchange="importarBackup(event)" style="display:none">
+<small>Clica em IMPORTAR e escolhe o arquivo de backup que você exportou antes.</small>
 </div>
 
 <script>
-// 1. LEITURA SEGURA - nao trava se o navegador bloquear localStorage
-let memoria = {};
-function lerSeguro(chave){
-  try{ let v = localStorage.getItem(chave); if(v!==null) return v; }catch(e){}
-  return memoria[chave] || null;
-}
-function salvarSeguro(chave, valor){
-  try{ localStorage.setItem(chave, valor); }catch(e){}
-  memoria[chave] = valor;
-}
-function removerSeguro(chave){
-  try{ localStorage.removeItem(chave); }catch(e){}
-  delete memoria[chave];
+// DADOS SALVOS NO CELULAR
+let viagens = JSON.parse(localStorage.getItem('viagens')||'[]');
+let pags = JSON.parse(localStorage.getItem('pagamentos')||'[]');
+let editandoIndex = -1;
+let editandoPagIndex = -1;
+
+// mostra(): TROCA DE ABA
+function mostra(id,btn){
+  document.querySelectorAll('.pag').forEach(p=>p.classList.remove('ativo'));
+  document.getElementById(id).classList.add('ativo');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('ativo'));
+  btn.classList.add('ativo');
+  if(id=='lista') listar('');
+  if(id=='pag') listarPag();
+  if(id=='resumo') resumo();
 }
 
-// 2. CARREGAR DADOS - tenta v5, depois v4/v3/v2, senao cria com seus 3 ativos
-let dados = null;
-try{ dados = JSON.parse(lerSeguro('carteira_v5')||'null'); }catch(e){ dados=null; }
-if(!dados){
-  let old = null;
-  try{ old = JSON.parse(lerSeguro('carteira_v4')||lerSeguro('carteira_v3')||lerSeguro('carteira_v2')||'null'); }catch(e){}
-  if(old){ dados = old; }
-  else{
-    dados = {
-      ativos: {
-        ITSA4: {qtd:29, pm:12.81, atual:13.39},
-        MXRF11: {qtd:23, pm:9.36, atual:8.76},
-        GARE11: {qtd:25, pm:8.67, atual:8.00}
-      },
-      aportes: [{valor:803.51, mes:'2026-11'}],
-      compras: [],
-      dividendos: [],
-      meta: 300
-    };
-  }
-}
-
-// 3. SALVAR - salva e redesenha a tela
+// salvar(): SALVA OU ATUALIZA UMA VIAGEM - Calcula KM, dias, comissão 11%, líquido e horas no frigorífico
 function salvar(){
-  salvarSeguro('carteira_v5', JSON.stringify(dados));
-  render();
+ let cte=document.getElementById('cte').value;
+ let coleta=document.getElementById('coleta').value;
+ let entrada=document.getElementById('entrada').value;
+ let saida=document.getElementById('saida').value;
+ let baixa=document.getElementById('baixa').value;
+ let km1=parseFloat(document.getElementById('km1').value)||0;
+ let km2=parseFloat(document.getElementById('km2').value)||0;
+ let frete=parseFloat(document.getElementById('frete').value)||0;
+ let vales=parseFloat(document.getElementById('vales').value)||0;
+ if(!cte || !coleta){ alert('Preencha pelo menos Nº CTe e Data Coleta'); return; }
+ let qtdDias = baixa && coleta ? (new Date(baixa)-new Date(coleta))/86400000 : 0;
+ let kmTotal=km1+km2;
+ let comissao=frete*0.11;
+ let liquido=comissao-vales;
+ let horasFrig= entrada && saida ? (new Date(saida)-new Date(entrada))/3600000 : 0;
+ let obj={cte,coleta,entrada,saida,baixa,qtdDias,km1,km2,kmTotal,origem:document.getElementById('origem').value,carreg:document.getElementById('carreg').value,destino:document.getElementById('destino').value,frete,comissao,dataVale:document.getElementById('dataVale').value,vales,liquido,horasFrig};
+ if(editandoIndex >= 0){
+   viagens[editandoIndex]=obj;
+   localStorage.setItem('viagens',JSON.stringify(viagens));
+   document.getElementById('msg').innerHTML=`<div class="res">Viagem atualizada! Comissão: R$ ${comissao.toFixed(2)} | Líquido: R$ ${liquido.toFixed(2)}</div>`;
+   cancelarEdicao();
+ } else {
+   viagens.push(obj);
+   localStorage.setItem('viagens',JSON.stringify(viagens));
+   document.getElementById('msg').innerHTML=`<div class="res">Salvo! KM Total: ${kmTotal} | Qtd Dias: ${qtdDias} | Comissão: R$ ${comissao.toFixed(2)} | Líquido: R$ ${liquido.toFixed(2)}</div>`;
+ }
+ document.querySelectorAll('#lancar input').forEach(i=>i.value='');
+ document.getElementById('vales').value='0';
 }
 
-// 4. FMT - formata 803.51 em R$ 803,51
-function fmt(v){
-  return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+// editarViagem(): CARREGA A VIAGEM PARA EDITAR
+function editarViagem(index){
+ let v = viagens[index];
+ editandoIndex = index;
+ document.getElementById('cte').value = v.cte||'';
+ document.getElementById('coleta').value = v.coleta||'';
+ document.getElementById('entrada').value = v.entrada||'';
+ document.getElementById('saida').value = v.saida||'';
+ document.getElementById('baixa').value = v.baixa||'';
+ document.getElementById('km1').value = v.km1||'';
+ document.getElementById('km2').value = v.km2||'';
+ document.getElementById('origem').value = v.origem||'';
+ document.getElementById('carreg').value = v.carreg||'';
+ document.getElementById('destino').value = v.destino||'';
+ document.getElementById('frete').value = v.frete||'';
+ document.getElementById('dataVale').value = v.dataVale||'';
+ document.getElementById('vales').value = v.vales||0;
+ document.getElementById('avisoEdit').style.display='block';
+ document.getElementById('btnSalvar').innerText='ATUALIZAR VIAGEM';
+ document.getElementById('msg').innerHTML='';
+ mostra('lancar', document.getElementById('btnLancar'));
+ window.scrollTo(0,0);
 }
 
-// 5. SHOW - trocar de aba
-function show(id, el){
-  ['carteira','aporte','hist'].forEach(function(x){
-    document.getElementById(x).style.display='none';
-  });
-  document.getElementById(id).style.display='block';
-  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('on'); });
-  el.classList.add('on');
+// cancelarEdicao(): CANCELA A EDIÇÃO DA VIAGEM
+function cancelarEdicao(){
+ editandoIndex = -1;
+ document.getElementById('avisoEdit').style.display='none';
+ document.getElementById('btnSalvar').innerText='SALVAR VIAGEM';
+ document.querySelectorAll('#lancar input').forEach(i=>i.value='');
+ document.getElementById('vales').value='0';
 }
 
-// 6. ADDAPORTE - registrar aporte do mes
-function addAporte(){
-  let v = parseFloat(document.getElementById('vAporte').value);
-  let m = document.getElementById('mAporte').value;
-  if(!v || !m){ alert('Preencha valor e mes'); return; }
-  dados.aportes.push({valor:v, mes:m});
-  salvar();
-  alert('Aporte salvo!');
-  document.getElementById('vAporte').value='';
+// listar(): MOSTRA A LISTA DE VIAGENS
+function listar(filtro=''){
+ let html='';
+ viagens.forEach((v, index)=>{
+  if(!((v.cte||'')+(v.origem||'')+(v.destino||'')).toLowerCase().includes(filtro.toLowerCase())) return;
+  html+=`<div class="card"><b>CTe ${v.cte} - ${v.coleta}</b><br>${v.origem} -> ${v.destino}<br>KM: ${v.kmTotal} | Dias: ${v.qtdDias} | Frig: ${(v.horasFrig||0).toFixed(1)}h<br>Frete: R$ ${v.frete.toFixed(2)} | Comissão: R$ ${v.comissao.toFixed(2)} | Líquido: R$ ${v.liquido.toFixed(2)}<br><button class="editar" onclick="editarViagem(${index})">✏️ EDITAR</button><button class="excluir" onclick="excluirViagem(${index})">🗑️ EXCLUIR ESTA VIAGEM</button></div>`;
+ });
+ document.getElementById('listaViagens').innerHTML=html||'Nenhuma viagem ainda';
 }
 
-// 7. ADDCOMPRA - registrar compra e recalcular preco medio
-// Formula: (gasto antigo + gasto novo) / (qtd antiga + qtd nova)
-// CORRIGIDO AQUI - era esse trecho que estava quebrando o botao Entrar
-function addCompra(){
-  let at = document.getElementById('ativoCompra').value;
-  let q = parseInt(document.getElementById('qtd').value);
-  let p = parseFloat(document.getElementById('preco').value);
-  let d = document.getElementById('dataCompra').value || new Date().toISOString().slice(0,10);
-  if(!q || !p){ alert('Preencha quantidade e preco'); return; }
-  let a = dados.ativos[at];
-  let novoTotal = a.qtd * a.pm + q * p;
-  a.qtd = a.qtd + q;
-  a.pm = novoTotal / a.qtd;
-  let compra = {};
-  compra.ativo = at;
-  compra.qtd = q;
-  compra.preco = p;
-  compra.data = d;
-  compra.total = q * p;
-  dados.compras.unshift(compra);
-  salvar();
-  alert('Compra salva! Novo PM ' + at + ' = ' + fmt(a.pm));
+// excluirViagem(): APAGA UMA VIAGEM
+function excluirViagem(index){
+ let v = viagens[index];
+ if(confirm(`Excluir a viagem CTe ${v.cte} - ${v.coleta}?`)){
+   viagens.splice(index, 1);
+   localStorage.setItem('viagens', JSON.stringify(viagens));
+   listar(''); resumo();
+   alert('Viagem excluída!');
+ }
 }
 
-// 8. ADDDIV - registrar dividendo recebido
-function addDiv(){
-  let at = document.getElementById('ativoDiv').value;
-  let v = parseFloat(document.getElementById('vDiv').value);
-  let d = document.getElementById('dataDiv').value || new Date().toISOString().slice(0,10);
-  if(!v){ alert('Preencha o valor'); return; }
-  dados.dividendos.unshift({ativo:at, valor:v, data:d});
-  salvar();
-  alert('Dividendo salvo!');
+// calcularTotaisMes(): SOMA TUDO DO MÊS TRABALHADO
+function calcularTotaisMes(mes){
+ let totalFrete=0,totalCom=0,totalVales=0;
+ viagens.forEach(v=>{ if(v.coleta && v.coleta.substring(0,7)==mes){ totalFrete+=v.frete; totalCom+=v.comissao; totalVales+=v.vales; }});
+ let liquido=totalCom-totalVales;
+ return {totalFrete,totalCom,totalVales,liquido};
 }
 
-// 9. SALVARMETA - salvar meta mensal
-function salvarMeta(){
-  let v = parseFloat(document.getElementById('metaInput').value);
-  if(!v){ alert('Digite sua meta'); return; }
-  dados.meta = v;
-  salvar();
-  alert('Meta salva: ' + fmt(v));
+// montarPagamento(): MONTA O STATUS PARCIAL / PAGO
+function montarPagamento(p){
+ let saldo = p.liquido - p.pago;
+ let status = '';
+ if(saldo > 0.01) status = `PARCIAL - Falta R$ ${saldo.toFixed(2)}`;
+ else if(saldo < -0.01) status = `PAGO A MAIOR R$ ${Math.abs(saldo).toFixed(2)}`;
+ else status = 'PAGO';
+ return {saldo, status};
 }
 
-// 10. ADDATIVO - criar novo ativo
-function addAtivo(){
-  let n = document.getElementById('novoAtivo').value.trim().toUpperCase();
-  if(!n){ alert('Digite o nome'); return; }
-  if(dados.ativos[n]){ alert('Ja existe'); return; }
-  dados.ativos[n] = {qtd:0, pm:0, atual:0};
-  salvar();
-  alert(n + ' adicionado!');
+// salvarPag(): SALVA OU ATUALIZA UM PAGAMENTO - com forma Pix/Alelo/Dinheiro/Transferência
+function salvarPag(){
+ let mes=document.getElementById('mesTrab').value;
+ if(!mes){ alert('Escolha o mês trabalhado'); return; }
+ let totais = calcularTotaisMes(mes);
+ let pago=parseFloat(document.getElementById('valorPago').value)||0;
+ let formaPag = document.getElementById('formaPag').value;
+ let novoPag = {mes, mesRec:document.getElementById('mesRec').value, dataPag:document.getElementById('dataPag').value, totalFrete:totais.totalFrete, totalCom:totais.totalCom, totalVales:totais.totalVales, liquido:totais.liquido, pago, dif:pago-totais.liquido, formaPag};
+ let info = montarPagamento(novoPag);
+ novoPag.status = info.status; novoPag.saldo = info.saldo;
+ if(editandoPagIndex >= 0){
+   pags[editandoPagIndex]=novoPag;
+   localStorage.setItem('pagamentos',JSON.stringify(pags));
+   alert('Pagamento atualizado! ' + info.status);
+   cancelarEdicaoPag();
+ } else {
+   pags.push(novoPag);
+   localStorage.setItem('pagamentos',JSON.stringify(pags));
+   alert('Pagamento salvo! ' + info.status);
+ }
+ listarPag();
 }
 
-// 11. ATUALIZARPRECO - atualizar preco atual
-function atualizarPreco(ativo, valor){
-  dados.ativos[ativo].atual = parseFloat(valor) || 0;
-  salvar();
+// editarPagamento(): CARREGA O PAGAMENTO PARA EDITAR - soma o restante quando cair
+function editarPagamento(index){
+ let p = pags[index];
+ editandoPagIndex = index;
+ document.getElementById('mesTrab').value = p.mes||'';
+ document.getElementById('mesRec').value = p.mesRec||'';
+ document.getElementById('dataPag').value = p.dataPag||'';
+ document.getElementById('valorPago').value = p.pago||0;
+ document.getElementById('formaPag').value = p.formaPag||'Pix';
+ document.getElementById('avisoEditPag').style.display='block';
+ document.getElementById('btnSalvarPag').innerText='ATUALIZAR PAGAMENTO';
+ mostra('pag', document.querySelectorAll('nav button')[2]);
+ window.scrollTo(0,0);
 }
 
-// 12. LIMPAR - apagar tudo
-function limpar(){
-  if(confirm('Apagar tudo?')){
-    removerSeguro('carteira_v5');
-    location.reload();
-  }
+// cancelarEdicaoPag(): CANCELA A EDIÇÃO DO PAGAMENTO
+function cancelarEdicaoPag(){
+ editandoPagIndex = -1;
+ document.getElementById('avisoEditPag').style.display='none';
+ document.getElementById('btnSalvarPag').innerText='SALVAR PAGAMENTO';
+ document.getElementById('mesTrab').value=''; document.getElementById('mesRec').value=''; document.getElementById('dataPag').value=''; document.getElementById('valorPago').value='';
+ document.getElementById('formaPag').value='Pix';
 }
 
-// 13. EXPORTARPDF - abre impressao, escolha Salvar como PDF
-function exportarPDF(){ window.print(); }
-
-// 14. BAIXARBACKUP - baixa arquivo .json
-function baixarBackup(){
-  let blob = new Blob([JSON.stringify(dados,null,2)], {type:'application/json'});
-  let a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'backup-carteira-' + new Date().toISOString().slice(0,10) + '.json';
-  a.click();
-  alert('Backup baixado! Guarde esse arquivo.');
+// listarPag(): MOSTRA A LISTA DE PAGAMENTOS
+function listarPag(){
+ let html='';
+ pags.forEach((p, index)=>{
+  let info = montarPagamento(p);
+  let classe = info.saldo > 0.01 ? 'parcial' : 'pago';
+  html+=`<div class="card ${classe}"><b>${p.mes} -> receber em ${p.mesRec} - ${info.status}</b><br>Faturado: R$ ${p.totalFrete.toFixed(2)} | Líquido: R$ ${p.liquido.toFixed(2)}<br>Pago até agora: R$ ${p.pago.toFixed(2)} via ${p.formaPag||'Pix'} em ${p.dataPag}<br>Falta: R$ ${info.saldo.toFixed(2)}<br><button class="editar" onclick="editarPagamento(${index})">✏️ EDITAR PAGAMENTO</button><button class="excluir" onclick="excluirPagamento(${index})">🗑️ EXCLUIR PAGAMENTO</button></div>`;
+ });
+ document.getElementById('listaPag').innerHTML=html||'Nenhum pagamento lançado ainda';
 }
 
-// 15. RESTAURARBACKUP - le o arquivo .json
-function restaurarBackup(input){
-  let f = input.files[0];
-  if(!f) return;
-  let r = new FileReader();
-  r.onload = function(e){
-    try{
-      let obj = JSON.parse(e.target.result);
-      if(!obj.ativos) throw new Error('invalido');
-      if(!confirm('Restaurar esse backup? Vai substituir os dados atuais.')) return;
-      dados = obj;
-      salvar();
-      alert('Backup restaurado!');
-    }catch(err){ alert('Arquivo invalido.'); }
-  };
-  r.readAsText(f);
-  input.value='';
+// excluirPagamento(): APAGA UM PAGAMENTO
+function excluirPagamento(index){
+ if(confirm('Excluir este pagamento?')){
+   pags.splice(index, 1);
+   localStorage.setItem('pagamentos', JSON.stringify(pags));
+   listarPag();
+   alert('Pagamento excluído!');
+ }
 }
 
-// 16. LOGIN - CORRIGIDO
-// Se nao tem senha, cria. Se tem, confere. Sem alert travando.
-function verificarLogin(){
-  let senhaSalva = lerSeguro('carteira_senha');
-  if(!senhaSalva){
-    document.getElementById('loginTitulo').innerText = 'Crie sua senha';
-    document.getElementById('loginTexto').innerText = 'Primeira vez! Crie uma senha para proteger sua carteira';
-  } else {
-    document.getElementById('loginTitulo').innerText = 'Minha Carteira';
-    document.getElementById('loginTexto').innerText = 'Digite sua senha para entrar';
-  }
-}
-function fazerLogin(){
-  let campo = document.getElementById('inputSenha');
-  let digitada = (campo.value || '').trim();
-  let msg = document.getElementById('msgLogin');
-  if(!digitada){
-    msg.innerText = 'Digite uma senha primeiro!';
-    return;
-  }
-  let senhaSalva = lerSeguro('carteira_senha');
-  if(!senhaSalva){
-    salvarSeguro('carteira_senha', digitada);
-    document.getElementById('telaLogin').style.display = 'none';
-    msg.innerText = '';
-  } else if(digitada === senhaSalva){
-    document.getElementById('telaLogin').style.display = 'none';
-    msg.innerText = '';
-  } else {
-    msg.innerText = 'Senha errada! Tente de novo.';
-    campo.value = '';
-    campo.focus();
-  }
-  campo.value = '';
-}
-function sairApp(){
-  document.getElementById('telaLogin').style.display = 'flex';
-  verificarLogin();
-}
-function esqueciSenha(){
-  if(confirm('Destravar? Vou apagar a senha atual. Seus dados ficam salvos, voce cria uma senha nova. Continuar?')){
-    removerSeguro('carteira_senha');
-    verificarLogin();
-    document.getElementById('msgLogin').innerText = 'Senha apagada! Crie uma senha nova agora.';
-    document.getElementById('inputSenha').focus();
-  }
-}
-document.getElementById('inputSenha').addEventListener('keydown', function(e){
-  if(e.key === 'Enter'){ fazerLogin(); }
-});
-verificarLogin();
-
-// 17. DESENHAR GRAFICO - barra azul = aporte, linha verde = acumulado
-function desenharGrafico(){
-  let canvas = document.getElementById('grafico');
-  if(!canvas) return;
-  let ctx = canvas.getContext('2d');
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  let porMes = {};
-  dados.aportes.forEach(function(x){ porMes[x.mes] = (porMes[x.mes] || 0) + x.valor; });
-  let meses = Object.keys(porMes).sort();
-  let info = document.getElementById('graficoInfo');
-  if(meses.length === 0){
-    ctx.fillStyle = '#999';
-    ctx.font = '16px Arial';
-    ctx.fillText('Nenhum aporte ainda.', 20, 110);
-    info.innerText = '';
-    return;
-  }
-  let valores = meses.map(function(m){ return porMes[m]; });
-  let acumulados = [];
-  let acc = 0;
-  valores.forEach(function(v){ acc = acc + v; acumulados.push(acc); });
-  let maxVal = Math.max.apply(null, acumulados.concat(valores)) * 1.15;
-  let W = canvas.width, H = canvas.height, padL = 55, padB = 30, padT = 15;
-  let chartW = W - padL - 20, chartH = H - padT - padB;
-  ctx.strokeStyle = '#e5e8f0'; ctx.fillStyle = '#888'; ctx.font = '12px Arial'; ctx.textAlign = 'right';
-  for(let i=0;i<=4;i++){
-    let y = padT + chartH - (chartH * i / 4);
-    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-20,y); ctx.stroke();
-    ctx.fillText(fmt(maxVal * i / 4), padL-8, y+4);
-  }
-  let bw = chartW / meses.length;
-  meses.forEach(function(m,i){
-    let x = padL + i * bw;
-    let hBar = (valores[i] / maxVal) * chartH;
-    ctx.fillStyle = '#1a2a6c';
-    ctx.fillRect(x + bw*0.18, padT + chartH - hBar, bw*0.38, hBar);
-    ctx.fillStyle = '#1a2a6c'; ctx.textAlign = 'center'; ctx.font = 'bold 11px Arial';
-    ctx.fillText(fmt(valores[i]), x + bw*0.37, padT + chartH - hBar - 5);
-  });
-  ctx.strokeStyle = '#0a8a4a'; ctx.lineWidth = 3; ctx.beginPath();
-  meses.forEach(function(m,i){
-    let x = padL + i*bw + bw/2;
-    let y = padT + chartH - (acumulados[i]/maxVal)*chartH;
-    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-  });
-  ctx.stroke();
-  meses.forEach(function(m,i){
-    let x = padL + i*bw + bw/2;
-    let y = padT + chartH - (acumulados[i]/maxVal)*chartH;
-    ctx.fillStyle = '#0a8a4a'; ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x,y,2,0,Math.PI*2); ctx.fill();
-  });
-  ctx.fillStyle = '#333'; ctx.font = '12px Arial'; ctx.textAlign = 'center';
-  meses.forEach(function(m,i){
-    ctx.fillText(m.slice(5)+'/'+m.slice(2,4), padL+i*bw+bw/2, H-8);
-  });
-  info.innerHTML = 'Total aportado: <b>' + fmt(acc) + '</b>';
+// resumo(): MOSTRA O RESUMO DO MÊS - Viagens no mês, Faturamento do mês, etc.
+function resumo(){
+ let mes=document.getElementById('mesResumo').value;
+ if(!mes){ document.getElementById('resResumo').innerHTML='Escolha o mês acima'; return; }
+ let km=0,frete=0,com=0,liq=0,horas=0,dias=0,qtd=0,vales=0;
+ viagens.forEach(v=>{ if(v.coleta && v.coleta.substring(0,7)==mes){ km+=v.kmTotal; frete+=v.frete; com+=v.comissao; liq+=v.liquido; horas+=v.horasFrig; dias+=v.qtdDias; qtd++; vales+=v.vales; }});
+ document.getElementById('resResumo').innerHTML=`
+  <div class="destaque">
+    <div class="card"><small>🚛 Viagens no mês</small><br><b>${qtd}</b></div>
+    <div class="card"><small>💰 Faturamento do mês</small><br><b>R$ ${frete.toFixed(2)}</b></div>
+  </div>
+  <div class="card">KM Rodado: ${km.toFixed(1)} km<br>Dias Coleta até Baixa: ${dias}<br>Horas no Frigorífico: ${horas.toFixed(1)}h<br>Vales: R$ ${vales.toFixed(2)}<br>Comissão: R$ ${com.toFixed(2)}<br><b>Líquido a Receber: R$ ${liq.toFixed(2)}</b></div>`;
 }
 
-// 18. RENDER - redesenha tudo
-function render(){
-  let totAp = 0, totAtual = 0, totCotas = 0;
-  let sel1 = document.getElementById('ativoCompra');
-  let sel2 = document.getElementById('ativoDiv');
-  sel1.innerHTML = ''; sel2.innerHTML = '';
-  let html = '';
-  for(let k in dados.ativos){
-    let a = dados.ativos[k];
-    let total = a.qtd * a.pm;
-    let atual = a.qtd * a.atual;
-    let lucro = atual - total;
-    let perc = total ? lucro/total*100 : 0;
-    totAp += total; totAtual += atual; totCotas += a.qtd;
-    let o1 = document.createElement('option'); o1.text = k; sel1.add(o1);
-    let o2 = document.createElement('option'); o2.text = k; sel2.add(o2);
-    html += '<div class="atv"><b>' + k + '</b> - ' + a.qtd + ' cotas<br><span class="small">Preco medio ' + fmt(a.pm) + ' - Total ' + fmt(total) + '</span><br><label>Preco atual (R$)</label><input type="number" step="0.01" value="' + a.atual + '" onchange="atualizarPreco(\'' + k + '\',this.value)"><br><span class="small">Valor atual ' + fmt(atual) + ' - <b class="' + (lucro>=0?'pos':'neg') + '">' + (lucro>=0?'+':'') + fmt(lucro) + ' (' + perc.toFixed(2) + '%)</b></span></div>';
-  }
-  document.getElementById('listaAtivos').innerHTML = html || 'Nenhum ativo';
-  document.getElementById('totalAplicado').innerText = fmt(totAp);
-  document.getElementById('totalAtual').innerText = fmt(totAtual);
-  let lt = totAtual - totAp;
-  let ltp = totAp ? lt/totAp*100 : 0;
-  document.getElementById('lucroTotal').innerHTML = '<span class="' + (lt>=0?'pos':'neg') + '">' + (lt>=0?'+':'') + fmt(lt) + ' (' + ltp.toFixed(2) + '%)</span>';
-  document.getElementById('totalCotas').innerText = totCotas;
-  let totAportes = dados.aportes.reduce(function(s,x){ return s+x.valor; },0);
-  document.getElementById('totalAportes').innerText = fmt(totAportes);
-  let totDiv = dados.dividendos.reduce(function(s,x){ return s+x.valor; },0);
-  document.getElementById('totalDiv').innerText = fmt(totDiv);
-  let mesAtual = new Date().toISOString().slice(0,7);
-  let aporteMes = dados.aportes.filter(function(x){ return x.mes===mesAtual; }).reduce(function(s,x){ return s+x.valor; },0);
-  let pct = dados.meta ? Math.min(100, aporteMes/dados.meta*100) : 0;
-  document.getElementById('metaLabel').innerText = fmt(dados.meta);
-  document.getElementById('metaBar').style.width = pct + '%';
-  document.getElementById('metaText').innerText = fmt(aporteMes) + ' de ' + fmt(dados.meta) + ' - ' + pct.toFixed(0) + '% da meta (' + mesAtual + ')';
-  document.getElementById('metaInput').value = dados.meta;
-  let porMes = {};
-  dados.aportes.forEach(function(x){ porMes[x.mes] = (porMes[x.mes] || 0) + x.valor; });
-  let hm = '';
-  for(let m in porMes){ hm += '<div class="item">' + m + ' - <b>' + fmt(porMes[m]) + '</b></div>'; }
-  document.getElementById('listaMeses').innerHTML = hm || 'Nenhum aporte ainda';
-  document.getElementById('histCompras').innerHTML = dados.compras.map(function(c){ return '<div class="item">' + c.data + ' - <b>' + c.ativo + '</b> ' + c.qtd + ' x ' + fmt(c.preco) + ' = ' + fmt(c.total) + '</div>'; }).join('') || 'Nenhuma compra';
-  document.getElementById('histAportes').innerHTML = dados.aportes.map(function(a){ return '<div class="item">' + a.mes + ' - <b>' + fmt(a.valor) + '</b></div>'; }).join('') || 'Nenhum aporte';
-  document.getElementById('histDiv').innerHTML = dados.dividendos.map(function(d){ return '<div class="item">' + d.data + ' - <b>' + d.ativo + '</b> + ' + fmt(d.valor) + '</div>'; }).join('') || 'Nenhum dividendo';
-  document.getElementById('resumoPDF').innerHTML = 'Gerado em ' + new Date().toLocaleDateString('pt-BR') + ' - Total ' + fmt(totAp) + ' - Atual ' + fmt(totAtual) + ' - Lucro ' + fmt(lt) + ' (' + ltp.toFixed(2) + '%) - Dividendos ' + fmt(totDiv);
-  desenharGrafico();
+// gerarRelatorioPDF(): GERA O RELATÓRIO DO MÊS EM PDF
+// 1. Pega o mês escolhido, 2. Monta uma tabela bonita, 3. Abre a impressão - aí você escolhe "Salvar como PDF"
+function gerarRelatorioPDF(){
+ let mes=document.getElementById('mesResumo').value;
+ if(!mes){ alert('Escolha o mês primeiro na aba Resumo'); return; }
+ let lista = viagens.filter(v=>v.coleta && v.coleta.substring(0,7)==mes);
+ let km=0,frete=0,com=0,liq=0,vales=0;
+ let linhas='';
+ lista.forEach(v=>{
+   km+=v.kmTotal; frete+=v.frete; com+=v.comissao; liq+=v.liquido; vales+=v.vales;
+   linhas+=`<tr><td>${v.coleta}</td><td>${v.cte}</td><td>${v.origem} -> ${v.destino}</td><td>${v.kmTotal} km</td><td>R$ ${v.frete.toFixed(2)}</td><td>R$ ${v.comissao.toFixed(2)}</td><td>R$ ${v.liquido.toFixed(2)}</td></tr>`;
+ });
+ let pagMes = pags.filter(p=>p.mes==mes);
+ let textoPag = pagMes.length ? pagMes.map(p=>`${p.mesRec}: R$ ${p.pago.toFixed(2)} via ${p.formaPag} - ${p.status}`).join('<br>') : 'Nenhum pagamento lançado ainda';
+ document.getElementById('areaImprimir').innerHTML=`
+  <div style="font-family:Arial">
+  <h2 style="text-align:center">🚛 EXPRESSO POLAR - Relatório de Viagens</h2>
+  <p style="text-align:center"><b>Mês: ${mes}</b> | Gerado em: ${new Date().toLocaleDateString('pt-BR')}</p>
+  <h3>Resumo</h3>
+  <p>Viagens no mês: <b>${lista.length}</b><br>Faturamento do mês (Frete): <b>R$ ${frete.toFixed(2)}</b><br>KM Rodado: <b>${km.toFixed(1)} km</b><br>Comissão (11%): <b>R$ ${com.toFixed(2)}</b><br>Vales: <b>R$ ${vales.toFixed(2)}</b><br>Líquido a Receber: <b>R$ ${liq.toFixed(2)}</b></p>
+  <h3>Pagamentos</h3><p>${textoPag}</p>
+  <h3>Detalhes das Viagens</h3>
+  <table border="1" cellpadding="6" cellspacing="0" style="width:100%;font-size:12px;border-collapse:collapse">
+  <tr><th>Data</th><th>CTe</th><th>Origem -> Destino</th><th>KM</th><th>Frete</th><th>Comissão</th><th>Líquido</th></tr>${linhas}
+  </table><br><p>___________________________________<br>Assinatura</p></div>`;
+ window.print();
 }
 
-// 19. INICIALIZACAO
-render();
-document.getElementById('mAporte').value = new Date().toISOString().slice(0,7);
-document.getElementById('dataCompra').value = new Date().toISOString().slice(0,10);
-document.getElementById('dataDiv').value = new Date().toISOString().slice(0,10);
+// exportarBackup(): EXPORTA TUDO PARA UM ARQUIVO .json
+function exportarBackup(){
+ let dados = {viagens, pagamentos: pags, exportadoEm: new Date().toISOString()};
+ let blob = new Blob([JSON.stringify(dados, null, 2)], {type:'application/json'});
+ let a = document.createElement('a');
+ a.href = URL.createObjectURL(blob);
+ a.download = 'backup-controle-viagens.json';
+ a.click();
+ alert('Backup exportado! Guarde esse arquivo.');
+}
+
+// importarBackup(): IMPORTA UM BACKUP - é o botão IMPORTAR que você clicou
+function importarBackup(event){
+ let arquivo = event.target.files[0];
+ if(!arquivo) return;
+ let leitor = new FileReader();
+ leitor.onload = function(e){
+   try{
+     let dados = JSON.parse(e.target.result);
+     if(dados.viagens) viagens = dados.viagens;
+     if(dados.pagamentos) pags = dados.pagamentos;
+     localStorage.setItem('viagens', JSON.stringify(viagens));
+     localStorage.setItem('pagamentos', JSON.stringify(pags));
+     listar(''); listarPag(); resumo();
+     alert('Backup importado com sucesso!');
+   }catch(err){ alert('Arquivo inválido!'); }
+ };
+ leitor.readAsText(arquivo);
+}
+
+listar('');
+listarPag();
 </script>
 </body>
 </html>
